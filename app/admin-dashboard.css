@@ -1,14 +1,9 @@
 .admin-dashboard {
-  --admin-green: #123f38;
-  --admin-green-light: #285d54;
-  --admin-bg: #f3f6f5;
-  --admin-text: #25322f;
-  --admin-muted: #74817e;
   display: flex;
   min-height: 100vh;
-  background: var(--admin-bg);
-  color: var(--admin-text);
-  font-family: Inter, Arial, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
 }
 
 .admin-dashboard button,
@@ -27,8 +22,8 @@
   flex-direction: column;
   min-height: 100vh;
   padding: 22px 14px;
-  background: var(--admin-green);
-  color: #fff;
+  background: var(--color-brand);
+  color: var(--color-white);
 }
 
 .admin-brand {
@@ -54,28 +49,28 @@
 
 .admin-side-nav button {
   padding: 11px 10px;
-  font-size: 13px;
+  font-size: var(--font-size-ui);
 }
 
 .admin-side-nav button.active,
 .admin-side-nav button:hover {
-  background: var(--admin-green-light);
+  background: var(--color-brand-hover);
 }
 
 .admin-logout {
   margin-top: 20px;
   padding: 10px;
-  border: 1px solid rgba(255, 255, 255, .45);
+  border: 1px solid var(--color-white-45);
   border-radius: 7px;
   background: transparent;
-  color: white;
-  font-size: 13px;
+  color: var(--color-white);
+  font-size: var(--font-size-ui);
 }
 
 .admin-main {
-  width: min(100%, 1120px);
+  width: min(100%, var(--container-app));
   margin: 0 auto;
-  padding: 28px;
+  padding: var(--page-gutter);
 }
 
 .admin-page-header {
@@ -84,6 +79,18 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 20px;
+}
+
+.admin-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-header-actions a {
+  text-decoration: none;
 }
 
 .admin-page-header h1 {
@@ -102,34 +109,34 @@
   border-radius: 7px;
   padding: 8px 14px;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--font-size-ui);
 }
 
 .admin-primary-button {
-  border: 1px solid var(--admin-green);
-  background: var(--admin-green);
-  color: #fff;
+  border: 1px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-white);
   font-weight: 600;
 }
 
 .admin-primary-button:hover:not(:disabled) {
-  background: #0e332e;
+  background: var(--color-brand-deep);
 }
 
 .admin-outline-button {
-  border: 1px solid #8da49e;
-  background: white;
-  color: var(--admin-green);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-white);
+  color: var(--color-brand);
 }
 
 .admin-outline-button:hover:not(:disabled) {
-  background: #f1f6f4;
+  background: var(--color-brand-soft);
 }
 
 .admin-danger-button {
-  border: 1px solid #f1c7c7;
-  background: #fff4f4;
-  color: #a83232;
+  border: 1px solid var(--color-danger-line);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 .admin-dashboard button:disabled {
@@ -151,7 +158,7 @@
 .admin-panel,
 .admin-unit-card {
   border-radius: 12px;
-  background: white;
+  background: var(--color-white);
 }
 
 .admin-summary-card {
@@ -164,8 +171,8 @@
 
 .admin-summary-card span,
 .admin-summary-card small {
-  color: var(--admin-muted);
-  font-size: 13px;
+  color: var(--color-muted);
+  font-size: var(--font-size-ui);
 }
 
 .admin-summary-card strong {
@@ -179,15 +186,15 @@
 }
 
 .confirmed-text {
-  color: #26764e;
+  color: var(--color-success);
 }
 
 .pending-text {
-  color: #986000;
+  color: var(--color-warning);
 }
 
 .unpaid-text {
-  color: #b63131;
+  color: var(--color-danger);
 }
 
 .admin-overview-grid {
@@ -204,7 +211,7 @@
 .admin-panel h2,
 .admin-add-unit-panel h2 {
   margin: 0 0 14px;
-  font-size: 16px;
+  font-size: var(--font-size-base);
 }
 
 .admin-attention-row {
@@ -213,7 +220,7 @@
   justify-content: space-between;
   gap: 16px;
   min-height: 66px;
-  border-bottom: 1px solid #e5eae8;
+  border-bottom: 1px solid var(--color-line-soft);
 }
 
 .admin-attention-row:last-child {
@@ -229,15 +236,15 @@
 
 .admin-attention-row strong,
 .admin-recent-row strong {
-  font-size: 13px;
+  font-size: var(--font-size-ui);
   font-weight: 600;
 }
 
 .admin-attention-row span,
 .admin-recent-row span,
 .admin-empty {
-  color: var(--admin-muted);
-  font-size: 12px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
 }
 
 .admin-recent-row {
@@ -245,15 +252,15 @@
 }
 
 .admin-activity-successful {
-  color: #26764e !important;
+  color: var(--color-success) !important;
 }
 
 .admin-activity-pending {
-  color: #986000 !important;
+  color: var(--color-warning) !important;
 }
 
 .admin-activity-failed {
-  color: #b63131 !important;
+  color: var(--color-danger) !important;
 }
 
 .admin-text-button {
@@ -261,8 +268,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--admin-green);
-  font-size: 13px;
+  color: var(--color-brand);
+  font-size: var(--font-size-ui);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -273,12 +280,12 @@
 
 .admin-error {
   margin: 0 0 16px;
-  border: 1px solid #efc3c3;
+  border: 1px solid var(--color-danger-line);
   border-radius: 8px;
-  background: #fff2f2;
+  background: var(--color-danger-bg);
   padding: 11px 13px;
-  color: #9c2525;
-  font-size: 13px;
+  color: var(--color-danger);
+  font-size: var(--font-size-ui);
 }
 
 .admin-payment-filters {
@@ -294,37 +301,37 @@
 .admin-edit-form input {
   min-width: 0;
   min-height: 40px;
-  border: 1px solid #cbd6d2;
+  border: 1px solid var(--color-line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--color-white);
   padding: 9px 11px;
-  color: var(--admin-text);
-  font-size: 13px;
+  color: var(--color-ink);
+  font-size: var(--font-size-ui);
 }
 
 .admin-table-wrap {
   overflow-x: auto;
   border-radius: 11px;
-  background: white;
+  background: var(--color-white);
 }
 
 .admin-payments-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--font-size-ui);
 }
 
 .admin-payments-table th,
 .admin-payments-table td {
   padding: 15px 14px;
-  border-bottom: 1px solid #e5eae8;
+  border-bottom: 1px solid var(--color-line-soft);
   white-space: nowrap;
 }
 
 .admin-payments-table th {
-  color: #65736f;
-  font-size: 12px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
@@ -337,11 +344,11 @@
 }
 
 .admin-payment-row:hover {
-  background: #f8faf9;
+  background: var(--color-surface-soft);
 }
 
 .admin-payment-row:focus {
-  outline: 2px solid #6b978b;
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -353,46 +360,69 @@
   display: inline-flex;
   border-radius: 30px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
 .admin-status-successful {
-  background: #def2e7;
-  color: #26764e;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .admin-status-pending {
-  background: #fff0c8;
-  color: #8b5a00;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .admin-status-failed,
 .admin-status-unpaid {
-  background: #fbe0e0;
-  color: #a83232;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 .admin-payment-details td {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  background: #f8faf9;
-  color: #596964;
-  font-size: 12px;
+  background: var(--color-surface-soft);
+  color: var(--color-muted-strong);
+  font-size: var(--font-size-xs);
   white-space: normal;
+}
+
+.admin-payment-detail-actions {
+  flex-basis: 100%;
+}
+
+.admin-payment-receipt-link {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-white);
+  padding: 0 11px;
+  color: var(--color-brand);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-payment-receipt-link:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
 }
 
 .admin-no-results {
   padding: 26px !important;
-  color: var(--admin-muted);
+  color: var(--color-muted);
   text-align: center;
 }
 
 .admin-table-hint {
   margin: 13px 0;
-  color: var(--admin-muted);
-  font-size: 12px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
 }
 
 .admin-unit-list,
@@ -406,7 +436,7 @@
   position: relative;
   min-width: 0;
   border-radius: 10px;
-  background: white;
+  background: var(--color-white);
   padding: 16px 18px;
 }
 
@@ -417,8 +447,8 @@
 
 .admin-unit-card p {
   margin: 3px 0;
-  color: #667570;
-  font-size: 12px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
 }
 
@@ -445,17 +475,17 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid #d5dfdb;
+  border: 1px solid var(--color-line-soft);
   border-radius: 7px;
-  background: #fff;
-  color: #344a44;
+  background: var(--color-white);
+  color: var(--color-ink-soft);
   font-size: 22px !important;
   line-height: 1;
 }
 
 .admin-unit-menu-trigger:hover,
 .admin-unit-menu-trigger[aria-expanded="true"] {
-  background: #f0f5f3;
+  background: var(--color-brand-soft);
 }
 
 .admin-unit-menu {
@@ -466,29 +496,29 @@
   display: grid;
   min-width: 130px;
   overflow: hidden;
-  border: 1px solid #dfe6e3;
+  border: 1px solid var(--color-line-soft);
   border-radius: 8px;
-  background: white;
+  background: var(--color-white);
   padding: 4px;
-  box-shadow: 0 8px 24px rgba(20, 45, 38, .14);
+  box-shadow: var(--shadow-menu);
 }
 
 .admin-unit-menu button {
   border: 0;
   border-radius: 5px;
-  background: white;
+  background: var(--color-white);
   padding: 9px 10px;
-  color: var(--admin-text);
-  font-size: 13px;
+  color: var(--color-ink);
+  font-size: var(--font-size-ui);
   text-align: left;
 }
 
 .admin-unit-menu button:hover {
-  background: #f2f6f4;
+  background: var(--color-brand-soft);
 }
 
 .admin-unit-menu button:last-child {
-  color: #a83232;
+  color: var(--color-danger);
 }
 
 .admin-card-actions {
@@ -507,7 +537,7 @@
 
 .admin-edit-form {
   margin-top: 10px;
-  border-top: 1px solid #e5eae8;
+  border-top: 1px solid var(--color-line-soft);
   padding-top: 14px;
 }
 
@@ -515,17 +545,17 @@
 .admin-add-unit-panel label {
   display: grid;
   gap: 5px;
-  color: #46534f;
-  font-size: 12px;
+  color: var(--color-muted-strong);
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
 .admin-add-unit-panel {
   width: 100%;
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-white);
   padding: 22px;
-  box-shadow: 0 18px 55px rgba(12, 38, 31, .2);
+  box-shadow: var(--shadow-modal);
 }
 
 .admin-add-unit-panel > h2 {
@@ -539,7 +569,7 @@
   display: grid;
   place-items: center;
   overflow-y: auto;
-  background: rgba(15, 35, 30, .28);
+  background: var(--color-overlay-modal);
   padding: 16px;
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -571,8 +601,8 @@
   place-items: center;
   border: 0;
   border-radius: 6px;
-  background: #f1f5f3;
-  color: #43534e;
+  background: var(--color-brand-soft);
+  color: var(--color-muted-strong);
   font-size: 22px;
 }
 
@@ -583,6 +613,81 @@
 
 .admin-mobile-nav {
   display: none;
+}
+
+.admin-login-page {
+  min-height: 100vh;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+}
+
+.admin-login-header {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-brand);
+  padding: 0 24px;
+  color: var(--color-white);
+  font-size: 15px;
+}
+
+.admin-login-header a {
+  color: var(--color-white);
+  font-size: var(--font-size-ui);
+}
+
+.admin-login-main {
+  display: grid;
+  min-height: calc(100vh - 54px);
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.admin-login-card {
+  width: min(100%, 410px);
+  border-radius: 12px;
+  background: var(--color-white);
+  padding: 26px;
+  box-shadow: var(--shadow-raised);
+}
+
+.admin-login-card h1 {
+  margin: 0 0 6px;
+  color: var(--color-brand);
+  font-size: 22px;
+}
+
+.admin-login-card > p {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+  font-size: var(--font-size-ui);
+}
+
+.admin-login-card form {
+  display: grid;
+  gap: 15px;
+}
+
+.admin-login-card form label {
+  display: grid;
+  gap: 6px;
+  color: var(--color-muted-strong);
+  font-size: var(--font-size-ui);
+  font-weight: 600;
+}
+
+.admin-login-card form input {
+  min-height: 42px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font: inherit;
+}
+
+.admin-login-card form .admin-primary-button {
+  width: 100%;
 }
 
 @media (max-width: 900px) {
@@ -610,6 +715,17 @@
     font-size: 22px;
   }
 
+  .admin-header-actions {
+    gap: 6px;
+  }
+
+  .admin-header-actions .admin-outline-button,
+  .admin-header-actions .admin-primary-button {
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+
   .admin-summary-grid {
     display: none;
   }
@@ -618,13 +734,13 @@
     display: grid;
     gap: 3px;
     margin: -20px -16px 0;
-    background: var(--admin-green);
+    background: var(--color-brand);
     padding: 22px 20px 24px;
-    color: white;
+    color: var(--color-white);
   }
 
   .admin-mobile-summary > span:first-child {
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
   }
 
@@ -634,7 +750,7 @@
   }
 
   .admin-mobile-summary > span:nth-child(3) {
-    font-size: 13px;
+    font-size: var(--font-size-ui);
   }
 
   .admin-progress-track {
@@ -642,13 +758,13 @@
     margin-top: 12px;
     overflow: hidden;
     border-radius: 8px;
-    background: rgba(255, 255, 255, .22);
+    background: var(--color-white-22);
   }
 
   .admin-progress-track > div {
     height: 100%;
     border-radius: inherit;
-    background: #f2c64f;
+    background: var(--color-warning-accent);
   }
 
   .admin-overview-grid {
@@ -681,20 +797,20 @@
     left: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid #dfe6e3;
-    background: white;
+    border-top: 1px solid var(--color-line-soft);
+    background: var(--color-white);
     padding: 8px 6px max(8px, env(safe-area-inset-bottom));
   }
 
   .admin-mobile-nav button {
     padding: 9px 3px;
-    color: #687671;
-    font-size: 12px;
+    color: var(--color-muted);
+    font-size: var(--font-size-xs);
     text-align: center;
   }
 
   .admin-mobile-nav button.active {
-    color: var(--admin-green);
+    color: var(--color-brand);
     font-weight: 700;
   }
 

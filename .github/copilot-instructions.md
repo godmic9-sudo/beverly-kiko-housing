@@ -1,0 +1,4 @@
+1. Read through all markdown files before editing the code, features tracks newly added features, bug_inprogress.md tracksbugs inprogress(write to this file if a bug has not yet be fixed to easily track the progress with context), patched bugs tracked fixed bugs
+2. When asked a Question, do not edit the code, analyze the code and give relevant feedback
+3. When asked to Implement, read through all the markdown files to get better reference and then go ahead and first make a plan before you go ahead to implement, in otherwords, tell me the plan, then go ahead and fix it
+4. Dont remove features already implemented or change the working implementation in anyway or the other unless asked otherwise(track using the relevant markdown files)

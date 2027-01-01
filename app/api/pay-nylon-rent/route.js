@@ -32,7 +32,7 @@ export async function POST(req) {
   const months = Array.isArray(body?.months) ? [...new Set(body.months.map(String))] : [];
 
   if (name.length < 2) return bad('Please enter your full name.');
-  if (!EMAIL_RE.test(email)) return bad('Please enter a valid email address.');
+  if (email && !EMAIL_RE.test(email)) return bad('Please enter a valid email address.');
   if (months.length === 0 || months.some((m) => !MONTHS.includes(m))) return bad('Please select valid month(s).');
 
   // Normalise phone to +256XXXXXXXXX
@@ -82,7 +82,7 @@ export async function POST(req) {
     await nylonpay.collectPayment({
       amount,
       currency: 'UGX',
-      customer: { name, phoneNumber: cleanPhone, email },
+      customer: { name, phoneNumber: cleanPhone, ...(email ? { email } : {}) },
       description: `Rent ${unit.name} - ${months.join(', ')}`.slice(0, 100),
       reference,
       metadata: { unitId: unit.id, unit: unit.name, months: months.join(', ') },

@@ -1,7 +1,9 @@
 # Beverly Kiko Housing (Next.js + Nylon Pay + Postgres + Auth.js)
 
 ## What's where
-- `app/page.js`                       UI (same design) for tenants and landlord
+- `app/page.js`                       Tenant rent-payment page (`/`)
+- `app/admin/page.js`                 Landlord login and dashboard (`/admin`)
+- `app/admin/receipt/[reference]`     Admin-only print page for confirmed payments
 - `auth.js`                           Auth.js admin login (username/password, 8h session, lockout after 5 bad tries / 15 min)
 - `lib/db.js`                         Postgres connection; creates tables and seeds the 5 demo units on first run
 - `app/api/units`                     public list of units (no tenant details)

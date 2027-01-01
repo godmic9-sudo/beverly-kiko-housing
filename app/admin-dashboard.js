@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import './admin-dashboard.css';
 
 const money = (value) => Number(value || 0).toLocaleString('en-UG');
@@ -60,7 +61,7 @@ function ageLabel(value) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-export default function AdminDashboard({ units = [], payments = [], onLogout, onRefresh }) {
+export default function AdminDashboard({ units = [], payments = [], dataError = '', onLogout, onRefresh }) {
   const [view, setView] = useState('overview');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -78,6 +79,12 @@ export default function AdminDashboard({ units = [], payments = [], onLogout, on
   const [newTenantPhone, setNewTenantPhone] = useState('');
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState('');
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('view') === 'payments') {
+      setView('payments');
+    }
+  }, []);
 
   useEffect(() => {
     if (!isAddModalOpen) return undefined;
@@ -331,13 +338,17 @@ export default function AdminDashboard({ units = [], payments = [], onLogout, on
       <main className="admin-main">
         <header className="admin-page-header">
           <h1>{pageTitle}</h1>
-          {view !== 'payments' ? (
-            <button className="admin-primary-button" onClick={openAddUnitModal}>Add unit</button>
-          ) : (
-            <button className="admin-outline-button" onClick={exportPayments}>Export CSV</button>
-          )}
+          <div className="admin-header-actions">
+            <Link href="/" className="admin-outline-button">Back to payment page</Link>
+            {view !== 'payments' ? (
+              <button className="admin-primary-button" onClick={openAddUnitModal}>Add unit</button>
+            ) : (
+              <button className="admin-outline-button" onClick={exportPayments}>Export CSV</button>
+            )}
+          </div>
         </header>
 
+        {dataError && <div className="admin-error" role="alert">{dataError}</div>}
         {actionError && !isAddModalOpen && <div className="admin-error" role="alert">{actionError}</div>}
 
         {view === 'overview' && (
@@ -487,6 +498,16 @@ export default function AdminDashboard({ units = [], payments = [], onLogout, on
                             <span>{payment.tenantEmail}</span>
                             <span>TXN-{String(payment.reference || '').slice(0, 8).toUpperCase()}</span>
                             {payment.failureReason && <span className="unpaid-text">{payment.failureReason}</span>}
+                            {payment.status === 'successful' && (
+                              <div className="admin-payment-detail-actions">
+                                <Link
+                                  className="admin-payment-receipt-link"
+                                  href={`/admin/receipt/${encodeURIComponent(payment.reference)}`}
+                                >
+                                  View / print receipt
+                                </Link>
+                              </div>
+                            )}
                           </td>
                         </tr>
                       )}
@@ -498,7 +519,7 @@ export default function AdminDashboard({ units = [], payments = [], onLogout, on
                 </tbody>
               </table>
             </div>
-            <p className="admin-table-hint">Select a row to see the phone number, email and transaction ID.</p>
+            <p className="admin-table-hint">Select a row to see its details and open the receipt for confirmed payments.</p>
           </section>
         )}
 
