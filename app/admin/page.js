@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { signIn, signOut, useSession } from 'next-auth/react';
+import AmbientPlayer from '../ambient-player';
 import AdminDashboard from '../admin-dashboard';
 
 export default function AdminPage() {
@@ -10,6 +11,7 @@ export default function AdminPage() {
   const landlordLoggedIn = sessionStatus === 'authenticated';
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [units, setUnits] = useState([]);
@@ -63,6 +65,7 @@ export default function AdminPage() {
           : 'Invalid username or password, or too many attempts. Please try again in a few minutes.');
       } else {
         setPassword('');
+        setShowPassword(false);
       }
     } catch {
       setLoginError('The login service is not set up correctly on the server. Check AUTH_SECRET and DATABASE_URL in your hosting settings (open /api/health for details).');
@@ -79,13 +82,16 @@ export default function AdminPage() {
 
   if (landlordLoggedIn) {
     return (
-      <AdminDashboard
-        units={units}
-        payments={payments}
-        dataError={adminDataError}
-        onLogout={handleLogout}
-        onRefresh={loadAdminData}
-      />
+      <>
+        <AdminDashboard
+          units={units}
+          payments={payments}
+          dataError={adminDataError}
+          onLogout={handleLogout}
+          onRefresh={loadAdminData}
+        />
+        <AmbientPlayer />
+      </>
     );
   }
 
@@ -114,16 +120,28 @@ export default function AdminPage() {
                   required
                 />
               </label>
-              <label>
-                Password
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
+              <div className="admin-password-group">
+                <label htmlFor="admin-password">Password</label>
+                <div className="admin-password-field">
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    className="admin-password-toggle"
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((visible) => !visible)}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
               <button className="admin-primary-button" type="submit" disabled={loginLoading}>
                 {loginLoading ? 'Signing in…' : 'Sign in'}
               </button>
@@ -131,6 +149,7 @@ export default function AdminPage() {
           </section>
         )}
       </main>
+      <AmbientPlayer />
     </div>
   );
 }

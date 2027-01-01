@@ -1,7 +1,7 @@
 .tenant-app-shell {
   min-height: 100vh;
   background: var(--color-canvas);
-  padding-bottom: var(--space-6);
+  padding-bottom: 90px;
 }
 
 .tenant-main-shell {

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import AmbientPlayer from './ambient-player';
 import { currentMonthLabel, MONTHS } from '../lib/months';
 import { downloadReceiptPdf, playReceiptTearSound } from '../lib/receipt-effects';
 import './tenant-payment.css';
@@ -406,6 +407,7 @@ export default function App() {
 
       </main>
 
+      <AmbientPlayer />
     </div>
   );
 }

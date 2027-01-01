@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireAdmin } from '../../../../auth';
 import { query } from '../../../../lib/db';
-import PrintReceiptButton from './print-button';
 import ReceiptTicket from './receipt-ticket';
 import './receipt-print.css';
 
@@ -48,7 +47,6 @@ export default async function AdminReceiptPage({ params }) {
     <main className="admin-receipt-page">
       <nav className="admin-receipt-toolbar" aria-label="Receipt actions">
         <Link href="/admin?view=payments">Back to payments</Link>
-        <PrintReceiptButton />
       </nav>
       <ReceiptTicket receipt={receipt} />
     </main>

@@ -71,6 +71,7 @@
   width: min(100%, var(--container-app));
   margin: 0 auto;
   padding: var(--page-gutter);
+  padding-bottom: calc(var(--page-gutter) + 72px);
 }
 
 .admin-page-header {
@@ -642,7 +643,7 @@
   display: grid;
   min-height: calc(100vh - 54px);
   place-items: center;
-  padding: 24px 16px;
+  padding: 24px 16px 90px;
 }
 
 .admin-login-card {
@@ -684,6 +685,34 @@
   border-radius: 7px;
   padding: 9px 11px;
   font: inherit;
+}
+
+.admin-password-group {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-password-field {
+  position: relative;
+}
+
+.admin-password-field input {
+  width: 100%;
+  padding-right: 68px;
+}
+
+.admin-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  color: var(--color-brand);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
 }
 
 .admin-login-card form .admin-primary-button {
