@@ -4,8 +4,57 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import './admin-dashboard.css';
 
+const ADMIN_PAGE_SIZE = 5;
+
 const money = (value) => Number(value || 0).toLocaleString('en-UG');
 const currentMonthKey = () => monthKey(new Date());
+
+function getPage(items, requestedPage) {
+  const pageCount = Math.max(1, Math.ceil(items.length / ADMIN_PAGE_SIZE));
+  const page = Math.max(1, Math.min(requestedPage, pageCount));
+  const firstIndex = (page - 1) * ADMIN_PAGE_SIZE;
+  return {
+    items: items.slice(firstIndex, firstIndex + ADMIN_PAGE_SIZE),
+    page,
+    pageCount,
+    firstIndex,
+    lastIndex: Math.min(firstIndex + ADMIN_PAGE_SIZE, items.length),
+    total: items.length,
+  };
+}
+
+function Pagination({ label, pageData, onPageChange }) {
+  if (!pageData.total) return null;
+
+  return (
+    <nav className="admin-pagination" aria-label={label}>
+      <span className="admin-pagination-count">
+        Showing {pageData.firstIndex + 1}-{pageData.lastIndex} of {pageData.total}
+      </span>
+      <div className="admin-pagination-controls">
+        <button
+          type="button"
+          className="admin-pagination-button"
+          disabled={pageData.page === 1}
+          onClick={() => onPageChange(pageData.page - 1)}
+        >
+          Previous
+        </button>
+        <span className="admin-pagination-current" aria-current="page">
+          Page {pageData.page} of {pageData.pageCount}
+        </span>
+        <button
+          type="button"
+          className="admin-pagination-button"
+          disabled={pageData.page === pageData.pageCount}
+          onClick={() => onPageChange(pageData.page + 1)}
+        >
+          Next
+        </button>
+      </div>
+    </nav>
+  );
+}
 
 function monthKey(value) {
   const date = value instanceof Date ? value : new Date(value);
@@ -66,6 +115,9 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [monthFilter, setMonthFilter] = useState(currentMonthKey);
+  const [attentionPage, setAttentionPage] = useState(1);
+  const [paymentsPage, setPaymentsPage] = useState(1);
+  const [unitsPage, setUnitsPage] = useState(1);
   const [expandedReference, setExpandedReference] = useState(null);
   const [editingUnitId, setEditingUnitId] = useState(null);
   const [openUnitMenuId, setOpenUnitMenuId] = useState(null);
@@ -187,9 +239,13 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
       }),
     [units, unitStatuses]
   );
+  const attentionPageData = getPage(attentionUnits, attentionPage);
+  const paymentPageData = getPage(filteredPayments, paymentsPage);
+  const unitPageData = getPage(units, unitsPage);
 
   const openPayments = (term = '') => {
     setSearch(term);
+    setPaymentsPage(1);
     setView('payments');
   };
 
@@ -389,7 +445,7 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
                 <h2>Needs your attention</h2>
                 {attentionUnits.length === 0 ? (
                   <p className="admin-empty">All units are confirmed for {thisMonthLabel}.</p>
-                ) : attentionUnits.slice(0, 6).map((unit) => {
+                ) : attentionPageData.items.map((unit) => {
                   const record = unitStatuses.get(unit.id);
                   const isPending = record?.status === 'pending';
                   const tenant = unit.tenant && unit.tenant !== 'N/A' ? unit.tenant : 'Tenant not recorded';
@@ -414,6 +470,11 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
                     </div>
                   );
                 })}
+                <Pagination
+                  label="Attention items pages"
+                  pageData={attentionPageData}
+                  onPageChange={setAttentionPage}
+                />
               </article>
 
               <article className="admin-panel admin-recent">
@@ -442,15 +503,32 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
                 aria-label="Search payments"
                 placeholder="Search tenant, unit or TXN ID"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPaymentsPage(1);
+                }}
               />
-              <select aria-label="Filter by payment status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <select
+                aria-label="Filter by payment status"
+                value={statusFilter}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setPaymentsPage(1);
+                }}
+              >
                 <option value="all">All statuses</option>
                 <option value="successful">Confirmed</option>
                 <option value="pending">Pending</option>
                 <option value="failed">Failed</option>
               </select>
-              <select aria-label="Filter by month" value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)}>
+              <select
+                aria-label="Filter by month"
+                value={monthFilter}
+                onChange={(event) => {
+                  setMonthFilter(event.target.value);
+                  setPaymentsPage(1);
+                }}
+              >
                 <option value="">All months</option>
                 {monthOptions.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
               </select>
@@ -469,7 +547,7 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredPayments.map((payment) => (
+                  {paymentPageData.items.map((payment) => (
                     <React.Fragment key={payment.reference}>
                       <tr
                         className="admin-payment-row"
@@ -519,6 +597,11 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
                 </tbody>
               </table>
             </div>
+            <Pagination
+              label="Payment pages"
+              pageData={paymentPageData}
+              onPageChange={setPaymentsPage}
+            />
             <p className="admin-table-hint">Select a row to see its details and open the receipt for confirmed payments.</p>
           </section>
         )}
@@ -526,7 +609,7 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
         {view === 'units' && (
           <section className="admin-unit-list">
             <div className="admin-unit-grid">
-              {units.map((unit) => {
+              {unitPageData.items.map((unit) => {
                 const status = unitStatuses.get(unit.id)?.status || 'unpaid';
                 return (
                   <article className="admin-unit-card" key={unit.id}>
@@ -588,6 +671,11 @@ export default function AdminDashboard({ units = [], payments = [], dataError = 
               })}
               {units.length === 0 && <p className="admin-empty">No units have been added yet.</p>}
             </div>
+            <Pagination
+              label="Unit pages"
+              pageData={unitPageData}
+              onPageChange={setUnitsPage}
+            />
           </section>
         )}
       </main>

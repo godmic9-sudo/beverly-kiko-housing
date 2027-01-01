@@ -426,6 +426,48 @@
   font-size: var(--font-size-xs);
 }
 
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+}
+
+.admin-pagination-count,
+.admin-pagination-current {
+  white-space: nowrap;
+}
+
+.admin-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-pagination-button {
+  min-height: 34px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-white);
+  padding: 6px 10px;
+  color: var(--color-brand);
+  font-size: var(--font-size-xs);
+}
+
+.admin-pagination-button:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.admin-pagination-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .admin-unit-list,
 .admin-unit-grid {
   display: grid;

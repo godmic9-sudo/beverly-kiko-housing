@@ -1,0 +1,1 @@
+- Landlord dashboard lists for attention items, payments, and units paginate five entries at a time, show the current range, and support previous/next navigation.
