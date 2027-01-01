@@ -1,0 +1,1 @@
+- 2027-01-01: Fixed the landlord overview collapsing to a narrow column on mobile. The hidden Recent activity grid track retained a 260px minimum; the overview now uses one column at the mobile breakpoint.
