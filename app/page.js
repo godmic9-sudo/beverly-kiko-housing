@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSession, signIn, signOut } from 'next-auth/react';
 import { MONTHS } from '../lib/months';
+import AdminDashboard from './admin-dashboard';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('tenant');
@@ -30,12 +31,6 @@ export default function App() {
   const [receiptData, setReceiptData] = useState(null);
   const [paymentError, setPaymentError] = useState('');
   const [payments, setPayments] = useState([]);
-
-  // Admin New Unit Form state
-  const [newTitle, setNewTitle] = useState('');
-  const [newLocation, setNewLocation] = useState('');
-  const [newPrice, setNewPrice] = useState('');
-  const [newTenant, setNewTenant] = useState('');
 
   // Audio Player state
   const [isPlaying, setIsPlaying] = useState(false);
@@ -181,35 +176,8 @@ export default function App() {
     setPayments([]);
   };
 
-  const handleAddUnit = async (e) => {
-    e.preventDefault();
-    if (!newTitle || !newPrice) return;
-    const res = await fetch('/api/admin/units', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newTitle, location: newLocation, price: Number(newPrice), tenant: newTenant }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.message || 'Could not save the unit.');
-      return;
-    }
-    setNewTitle('');
-    setNewLocation('');
-    setNewPrice('');
-    setNewTenant('');
-    loadAdminData();
-  };
-
-  const handleRemoveUnit = async (u) => {
-    if (!window.confirm(`Remove ${u.name}? Past payment records are kept.`)) return;
-    const res = await fetch(`/api/admin/units/${encodeURIComponent(u.id)}`, { method: 'DELETE' });
-    if (res.ok) loadAdminData();
-    else alert('Could not remove the unit.');
-  };
-
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f4f7f6', fontFamily: 'Inter, sans-serif', paddingBottom: '90px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#f4f7f6', fontFamily: 'Inter, sans-serif', paddingBottom: activeTab === 'landlord' && landlordLoggedIn ? '0' : '90px' }}>
       
       {/* Hidden Audio Element for Gospel Stream */}
       <audio 
@@ -219,7 +187,7 @@ export default function App() {
       />
 
       {/* Top Header */}
-      <header style={{ backgroundColor: '#133e38', color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+      {!(activeTab === 'landlord' && landlordLoggedIn) && <header style={{ backgroundColor: '#133e38', color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>Beverly Kiko Housing Uganda</h1>
           <p style={{ margin: '4px 0 0 0', fontSize: '12px', opacity: 0.8 }}>Mobile Money Rent Payment System</p>
@@ -244,10 +212,12 @@ export default function App() {
             🔒 Landlord Portal
           </button>
         </div>
-      </header>
+      </header>}
 
       {/* Main Content Area */}
-      <main style={{ maxWidth: '600px', margin: '24px auto', padding: '0 16px' }}>
+      <main style={activeTab === 'landlord' && landlordLoggedIn
+        ? { maxWidth: 'none', margin: 0, padding: 0 }
+        : { maxWidth: '600px', margin: '24px auto', padding: '0 16px' }}>
         
         {/* TENANT PORTAL TAB */}
         {activeTab === 'tenant' && (
@@ -460,116 +430,12 @@ export default function App() {
                 </form>
               </div>
             ) : (
-              <div style={{ background: 'white', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                  <h2 style={{ fontSize: '20px', color: '#133e38', margin: 0 }}>Landlord Control Panel</h2>
-                  <button onClick={handleLandlordLogout} style={{ backgroundColor: '#dc3545', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>
-                    Logout
-                  </button>
-                </div>
-
-                {/* Notifications Box */}
-                <div style={{ backgroundColor: '#fff3cd', border: '1px solid #ffeeba', padding: '12px', borderRadius: '8px', marginBottom: '20px' }}>
-                  <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#856404', marginBottom: '4px' }}>🔔 Live Rent Payment Notifications</div>
-                  {payments.filter(p => p.status === 'successful').length === 0 && (
-                    <div style={{ fontSize: '12px', color: '#533f03', marginTop: '4px' }}>No payments received yet.</div>
-                  )}
-                  {payments.filter(p => p.status === 'successful').slice(0, 10).map((p) => (
-                    <div key={p.reference} style={{ fontSize: '12px', color: '#533f03', marginTop: '4px' }}>
-                      • Payment Received: UGX {p.amount.toLocaleString()} from {p.tenantName} for {p.months.join(', ')} ({p.unitName})
-                    </div>
-                  ))}
-                </div>
-
-                {/* Add New Unit Form */}
-                <div style={{ background: '#f8f9fa', padding: '16px', borderRadius: '8px', marginBottom: '24px' }}>
-                  <h3 style={{ fontSize: '15px', color: '#133e38', marginTop: 0, marginBottom: '12px' }}>➕ Add New Housing Unit</h3>
-                  <form onSubmit={handleAddUnit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <input 
-                      type="text" 
-                      placeholder="Unit Title (e.g. Unit D3)" 
-                      value={newTitle} 
-                      onChange={(e) => setNewTitle(e.target.value)} 
-                      required 
-                      style={{ padding: '10px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '13px' }}
-                    />
-                    <input 
-                      type="text" 
-                      placeholder="Location (e.g. Kololo)" 
-                      value={newLocation} 
-                      onChange={(e) => setNewLocation(e.target.value)} 
-                      style={{ padding: '10px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '13px' }}
-                    />
-                    <input 
-                      type="number" 
-                      placeholder="Monthly Rent (UGX)" 
-                      value={newPrice} 
-                      onChange={(e) => setNewPrice(e.target.value)} 
-                      required 
-                      style={{ padding: '10px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '13px' }}
-                    />
-                    <input 
-                      type="text" 
-                      placeholder="Tenant Name & Phone (optional)" 
-                      value={newTenant} 
-                      onChange={(e) => setNewTenant(e.target.value)} 
-                      style={{ padding: '10px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '13px' }}
-                    />
-                    <button type="submit" style={{ backgroundColor: '#133e38', color: 'white', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}>
-                      Save Unit to System
-                    </button>
-                  </form>
-                </div>
-
-                {/* Existing Units List */}
-                <h3 style={{ fontSize: '15px', color: '#133e38', marginBottom: '10px' }}>Managed Units ({units.length})</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {units.map(u => (
-                    <div key={u.id} style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div>
-                        <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#133e38' }}>{u.name}</div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>{u.location} • UGX {u.price.toLocaleString()}/mo</div>
-                        <div style={{ fontSize: '11px', color: '#0f5132', marginTop: '2px' }}>Tenant: {u.tenant}</div>
-                      </div>
-                      <button 
-                        onClick={() => handleRemoveUnit(u)} 
-                        style={{ background: '#ffcccc', color: '#990000', border: 'none', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Payment Records (stored in the database) */}
-                <h3 style={{ fontSize: '15px', color: '#133e38', margin: '24px 0 10px 0' }}>Payment Records ({payments.length})</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {payments.length === 0 && <div style={{ fontSize: '12px', color: '#666' }}>No payment attempts yet.</div>}
-                  {payments.map((p) => (
-                    <div key={p.reference} style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#133e38' }}>{p.tenantName}</div>
-                        <div style={{
-                          fontSize: '11px', fontWeight: 'bold', padding: '3px 10px', borderRadius: '20px',
-                          backgroundColor: p.status === 'successful' ? '#d1e7dd' : p.status === 'failed' ? '#f8d7da' : '#fff3cd',
-                          color: p.status === 'successful' ? '#0f5132' : p.status === 'failed' ? '#842029' : '#856404'
-                        }}>
-                          {p.status === 'successful' ? 'PAID' : p.status === 'failed' ? 'FAILED' : 'PENDING'}
-                        </div>
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#666', marginTop: '2px' }}>{p.unitName} • {p.months.join(', ')}</div>
-                      <div style={{ fontSize: '12px', color: '#666' }}>{p.tenantEmail} • {p.tenantPhone}{p.network ? ` (${p.network})` : ''}</div>
-                      <div style={{ fontSize: '12px', color: '#133e38', marginTop: '2px' }}>
-                        <strong>UGX {p.amount.toLocaleString()}</strong> • {new Date(p.paidAt || p.createdAt).toLocaleString('en-UG', { timeZone: 'Africa/Kampala' })} • TXN-{p.reference.slice(0, 8).toUpperCase()}
-                      </div>
-                      {p.status === 'failed' && p.failureReason && (
-                        <div style={{ fontSize: '11px', color: '#842029', marginTop: '2px' }}>{p.failureReason}</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-              </div>
+              <AdminDashboard
+                units={units}
+                payments={payments}
+                onLogout={handleLandlordLogout}
+                onRefresh={loadAdminData}
+              />
             )}
           </div>
         )}
@@ -577,7 +443,7 @@ export default function App() {
       </main>
 
       {/* Floating Gospel Ambient Player Bar */}
-      <div style={{ position: 'fixed', bottom: '16px', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#133e38', color: 'white', padding: '10px 20px', borderRadius: '30px', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', zIndex: 1000 }}>
+      {!(activeTab === 'landlord' && landlordLoggedIn) && <div style={{ position: 'fixed', bottom: '16px', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#133e38', color: 'white', padding: '10px 20px', borderRadius: '30px', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', zIndex: 1000 }}>
         <div style={{ fontSize: '13px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' }}>
           🎵 Gospel Ambient Player
         </div>
@@ -587,7 +453,7 @@ export default function App() {
         >
           {isPlaying ? '⏸️ Pause' : '▶ Play'}
         </button>
-      </div>
+      </div>}
 
     </div>
   );

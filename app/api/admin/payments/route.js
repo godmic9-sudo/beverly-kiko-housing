@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   const { rows } = await query(
-    `SELECT reference, unit_name AS "unitName", tenant_name AS "tenantName",
+    `SELECT reference, unit_id AS "unitId", unit_name AS "unitName", tenant_name AS "tenantName",
             tenant_email AS "tenantEmail", tenant_phone AS "tenantPhone", network,
             months, amount, status, failure_reason AS "failureReason",
             created_at AS "createdAt", paid_at AS "paidAt"
